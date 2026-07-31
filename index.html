@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Residential Archimedes Screw Hydro Power System (12.8kW / 230V DC / 8kW Inverter)</title>
+    <meta name="description"
+        content="Interactive Hydro Power Generation simulation featuring Archimedes Screw turbine, 12.8kW 230V DC generator, SPD & 190A breaker protection, 40V battery storage, and 8kW hybrid inverter for residential 240V AC supply.">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Top Navigation Header -->
+        <header class="top-header">
+            <div class="brand">
+                <div class="brand-icon">
+                    <!-- Hydro Turbine Icon -->
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" />
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>HYDROPOWER RESIDENTIAL GENERATION</h1>
+                    <p>Archimedes Screw Hydro Turbine &bull; 12.8kW 230V DC &bull; 40V Battery &bull; 8kW Hybrid
+                        Inverter &bull; 240V AC</p>
+                </div>
+            </div>
+
+            <div class="system-status-group">
+                <div class="status-pill">
+                    <span class="pulse-dot"></span>
+                    <span>SYSTEM ONLINE</span>
+                </div>
+                <div class="status-pill">
+                    <span style="color: var(--text-muted); font-size: 0.8rem;">ELEC GRID:</span>
+                    <span style="color: var(--ac-green); font-weight: 700;">240V AC / 50Hz</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Key Metrics Banner -->
+        <section class="metrics-banner" aria-label="System Metrics Summary">
+
+            <!-- Metric 1: Hydro Generator Output -->
+            <div class="metric-card" style="--card-accent: var(--hydro-cyan);">
+                <div class="metric-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                    </svg>
+                </div>
+                <div class="metric-info">
+                    <label>Hydro DC Gen Output</label>
+                    <div class="metric-value" id="genPowerMetric">0.00 kW</div>
+                    <div class="metric-sub">Nominal 230V DC (Max 12.8 kW)</div>
+                </div>
+            </div>
+
+            <!-- Metric 2: Inverter AC Power Supply -->
+            <div class="metric-card" style="--card-accent: var(--ac-green);">
+                <div class="metric-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 3v18M3 12h18" />
+                    </svg>
+                </div>
+                <div class="metric-info">
+                    <label>Inverter AC Output</label>
+                    <div class="metric-value" id="invPowerMetric">0.00 kW</div>
+                    <div class="metric-sub">Pure Sine 240V AC (8kW Rated)</div>
+                </div>
+            </div>
+
+            <!-- Metric 3: Residential Demand -->
+            <div class="metric-card" style="--card-accent: var(--dc-amber);">
+                <div class="metric-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+                    </svg>
+                </div>
+                <div class="metric-info">
+                    <label>Residential AC Load</label>
+                    <div class="metric-value" id="loadPowerMetric">0.00 kW</div>
+                    <div class="metric-sub">Active Household Demand</div>
+                </div>
+            </div>
+
+            <!-- Metric 4: 40V Battery SoC -->
+            <div class="metric-card" style="--card-accent: var(--battery-green);">
+                <div class="metric-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z" />
+                    </svg>
+                </div>
+                <div class="metric-info">
+                    <label>40V Battery Storage</label>
+                    <div class="metric-value" id="batSocMetric">82.5 %</div>
+                    <div class="metric-sub">16 kWh Buffer &bull; Max 190A</div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Main Grid Dashboard Layout -->
+        <div class="dashboard-grid">
+
+            <!-- Left Column: Archimedes Screw Simulation + Power Flow Schematic -->
+            <div style="display: flex; flex-direction: column; gap: 24px;">
+
+                <!-- 1. Archimedes Screw Fluid Dynamics Visualizer -->
+                <div class="section-box">
+                    <div class="section-header">
+                        <h2>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2v20M2 12h20" />
+                            </svg>
+                            Archimedes Screw Hydro Turbine Simulation (60 FPS)
+                        </h2>
+                        <div class="overlay-controls">
+                            <span class="glass-btn active">Hydro Dynamics</span>
+                            <span class="glass-btn">Water Trough View</span>
+                        </div>
+                    </div>
+
+                    <div class="visualizer-container">
+                        <canvas id="screwCanvas"></canvas>
+                    </div>
+
+                    <!-- Hydraulic Input Control Sliders -->
+                    <div class="controls-layout">
+                        <div class="control-card">
+                            <label for="inputFlowRate">
+                                <span>Water Flow Rate (Q)</span>
+                                <span class="control-val" id="valFlowRate">90 L/s</span>
+                            </label>
+                            <input type="range" id="inputFlowRate" class="slider-input" min="0" max="150" value="90"
+                                step="5">
+                            <div
+                                style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-dim);">
+                                <span>0 L/s (Dry)</span>
+                                <span>75 L/s</span>
+                                <span>150 L/s (Torrential)</span>
+                            </div>
+                        </div>
+
+                        <div class="control-card">
+                            <label for="inputHeadHeight">
+                                <span>Hydraulic Head Height (H)</span>
+                                <span class="control-val" id="valHeadHeight">3.2 m</span>
+                            </label>
+                            <input type="range" id="inputHeadHeight" class="slider-input" min="1.0" max="5.0"
+                                value="3.2" step="0.1">
+                            <div
+                                style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-dim);">
+                                <span>1.0 m (Low Pitch)</span>
+                                <span>3.0 m</span>
+                                <span>5.0 m (High Drop)</span>
+                            </div>
+                        </div>
+
+                        <div class="control-card"
+                            style="justify-content: center; background: rgba(0, 242, 254, 0.05); border-color: rgba(0, 242, 254, 0.2);">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-size: 0.78rem; color: var(--text-muted);">Screw Speed</div>
+                                    <div style="font-family: var(--font-mono); font-size: 1.2rem; font-weight: 700; color: var(--hydro-cyan);"
+                                        id="valRpm">81 RPM</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 0.78rem; color: var(--text-muted);">Mechanical Power</div>
+                                    <div style="font-family: var(--font-mono); font-size: 1.2rem; font-weight: 700; color: var(--ac-green);"
+                                        id="valHydroWatts">2378 W</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Interactive Electrical System Schematic Node Network -->
+                <div class="section-box">
+                    <div class="section-header">
+                        <h2>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                            </svg>
+                            Electrical System Topology & Node Telemetry
+                        </h2>
+                    </div>
+
+                    <div class="schematic-wrapper">
+                        <div class="schematic-grid">
+
+                            <!-- Node 1: Hydro Screw & 12.8kW Gen -->
+                            <div class="schematic-node"
+                                style="--node-color: var(--hydro-cyan); --node-glow: rgba(0, 242, 254, 0.25);">
+                                <div class="node-icon">
+                                    <svg viewBox="0 0 24 24">
+                                        <path
+                                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" />
+                                    </svg>
+                                </div>
+                                <h4>12.8kW Gen</h4>
+                                <div class="node-badge">230V DC OUT</div>
+                                <div class="node-value" id="nodeGenVoltage">230 V DC</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);" id="nodeGenCurrent">0.0 A
+                                </div>
+                            </div>
+
+                            <!-- Node 2: Safety SPD & 190A Breaker -->
+                            <div class="schematic-node"
+                                style="--node-color: var(--dc-amber); --node-glow: rgba(255, 183, 3, 0.25);">
+                                <div class="node-icon">
+                                    <svg viewBox="0 0 24 24">
+                                        <path
+                                            d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z" />
+                                    </svg>
+                                </div>
+                                <h4>SPD & Breaker</h4>
+                                <div id="breakerStatusPill" class="node-badge status-success">CLOSED (NORMAL)</div>
+                                <div class="node-value" id="nodeBreakerCurrent">0.0 A / 190A</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">MOV Protection</div>
+                            </div>
+
+                            <!-- Node 3: 40V Battery Storage -->
+                            <div class="schematic-node"
+                                style="--node-color: var(--battery-green); --node-glow: rgba(16, 185, 129, 0.25);">
+                                <div class="node-icon">
+                                    <svg viewBox="0 0 24 24">
+                                        <path
+                                            d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z" />
+                                    </svg>
+                                </div>
+                                <h4>40V Battery</h4>
+                                <div class="node-badge">16 kWh LiFePO4</div>
+                                <div class="node-value" id="nodeBatVoltage">40V DC</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);" id="nodeBatCurrent">+0.0 A
+                                </div>
+                            </div>
+
+                            <!-- Node 4: 8kW Hybrid Inverter -->
+                            <div class="schematic-node"
+                                style="--node-color: var(--accent-purple); --node-glow: rgba(139, 92, 246, 0.25);">
+                                <div class="node-icon">
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M4 6h16v12H4zM12 9v6M9 12h6" />
+                                    </svg>
+                                </div>
+                                <h4>8kW Inverter</h4>
+                                <div class="node-badge">DC to AC Conv</div>
+                                <div class="node-value" id="nodeInvVoltage">240V AC</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);" id="nodeInvLoad">0.00 kW
+                                </div>
+                            </div>
+
+                            <!-- Node 5: Residential Supply -->
+                            <div class="schematic-node"
+                                style="--node-color: var(--ac-green); --node-glow: rgba(0, 230, 118, 0.25);">
+                                <div class="node-icon">
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+                                    </svg>
+                                </div>
+                                <h4>Home Supply</h4>
+                                <div class="node-badge">240V Pure Sine</div>
+                                <div class="node-value" style="color: var(--ac-green);" id="valNetPower">+0.00 kW</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">Active Load</div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Power Generation Analytics & Pure Sine Wave Oscilloscope -->
+                <div class="section-box">
+                    <div class="section-header">
+                        <h2>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 3v18h18M18 17l-4-4-5 5-4-4" />
+                            </svg>
+                            Real-time Analytics & AC Waveform Visualizer
+                        </h2>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div>
+                            <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px;">Power
+                                Telemetry: Gen (Cyan) vs Demand (Green)</div>
+                            <div class="chart-box">
+                                <canvas id="analyticsCanvas"></canvas>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px;">Inverter 240V
+                                AC Output Sine Wave</div>
+                            <div class="chart-box">
+                                <canvas id="sineCanvas"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Safety Protection Controls + Appliance Switches + Specs -->
+            <div style="display: flex; flex-direction: column; gap: 24px;">
+
+                <!-- 1. Safety Hub: SPD & 190A Circuit Breaker Controls -->
+                <div class="section-box">
+                    <div class="section-header">
+                        <h2>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                            </svg>
+                            Safety Hub & Electrical Protection
+                        </h2>
+                    </div>
+
+                    <div class="safety-hub">
+                        <!-- 190A Breaker Protection -->
+                        <div class="protection-device">
+                            <div class="device-header">
+                                <span class="device-title">190A DC Breaker</span>
+                                <span style="font-size: 0.72rem; color: var(--text-muted);">Max 190A Continuous</span>
+                            </div>
+                            <p style="font-size: 0.78rem; color: var(--text-muted);">Protects 230V DC line & 40V battery
+                                from overcurrent thermal runaway.</p>
+                            <div style="display: flex; gap: 8px; margin-top: 6px;">
+                                <button id="btnTripBreaker" class="action-btn btn-danger">TRIP BREAKER</button>
+                                <button id="btnResetBreaker" class="action-btn btn-success">RESET</button>
+                            </div>
+                        </div>
+
+                        <!-- Surge Protection Device (SPD) -->
+                        <div class="protection-device">
+                            <div class="device-header">
+                                <span class="device-title">SPD (Surge Protection)</span>
+                                <span id="spdStatusText"
+                                    style="font-size: 0.75rem; font-weight: 700; color: var(--ac-green);">NORMAL</span>
+                            </div>
+                            <p style="font-size: 0.78rem; color: var(--text-muted);">Heavy-duty MOV clamps high-voltage
+                                atmospheric surges.</p>
+                            <button id="btnSimulateSurge" class="action-btn btn-warning"
+                                style="margin-top: 6px;">SIMULATE 5kV SURGE</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Residential AC Appliance Load Center -->
+                <div class="section-box">
+                    <div class="section-header">
+                        <h2>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                            </svg>
+                            Residential Load Appliance Selector
+                        </h2>
+                    </div>
+
+                    <div class="appliances-grid">
+
+                        <div class="appliance-card active" data-appliance="hvac">
+                            <div class="appliance-top">
+                                <span class="appliance-name">HVAC Heat Pump</span>
+                                <div class="toggle-switch"></div>
+                            </div>
+                            <div class="appliance-power">3.20 kW</div>
+                        </div>
+
+                        <div class="appliance-card" data-appliance="ev">
+                            <div class="appliance-top">
+                                <span class="appliance-name">EV Charger</span>
+                                <div class="toggle-switch"></div>
+                            </div>
+                            <div class="appliance-power">2.40 kW</div>
+                        </div>
+
+                        <div class="appliance-card active" data-appliance="heater">
+                            <div class="appliance-top">
+                                <span class="appliance-name">Smart Water Heater</span>
+                                <div class="toggle-switch"></div>
+                            </div>
+                            <div class="appliance-power">1.80 kW</div>
+                        </div>
+
+                        <div class="appliance-card active" data-appliance="kitchen">
+                            <div class="appliance-top">
+                                <span class="appliance-name">Kitchen & Fridge</span>
+                                <div class="toggle-switch"></div>
+                            </div>
+                            <div class="appliance-power">0.95 kW</div>
+                        </div>
+
+                        <div class="appliance-card active" data-appliance="lights">
+                            <div class="appliance-top">
+                                <span class="appliance-name">LED Lighting</span>
+                                <div class="toggle-switch"></div>
+                            </div>
+                            <div class="appliance-power">0.35 kW</div>
+                        </div>
+
+                        <div class="appliance-card active" data-appliance="media">
+                            <div class="appliance-top">
+                                <span class="appliance-name">Workstation & TV</span>
+                                <div class="toggle-switch"></div>
+                            </div>
+                            <div class="appliance-power">0.50 kW</div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- 3. System Technical Specifications & Calculations -->
+                <div class="section-box">
+                    <div class="section-header">
+                        <h2>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                <polyline points="14 2 14 8 20 8" />
+                            </svg>
+                            Engineering Calculations & Specifications
+                        </h2>
+                    </div>
+
+                    <table class="tech-spec-table">
+                        <tbody>
+                            <tr>
+                                <th>Turbine Principle</th>
+                                <td>Archimedes Inclined Screw (85% Efficiency)</td>
+                            </tr>
+                            <tr>
+                                <th>Generator Rating</th>
+                                <td>12.8 kW Max Continuous</td>
+                            </tr>
+                            <tr>
+                                <th>Generator Voltage</th>
+                                <td>230V DC Fixed Bus Transmission</td>
+                            </tr>
+                            <tr>
+                                <th>Hybrid Inverter Rating</th>
+                                <td>8.0 kW Pure Sine Wave 240V AC</td>
+                            </tr>
+                            <tr>
+                                <th>Battery System</th>
+                                <td>40V Nominal LiFePO4 (16.0 kWh Buffer)</td>
+                            </tr>
+                            <tr>
+                                <th>Overcurrent Protection</th>
+                                <td>190A Heavy-Duty DC Circuit Breaker</td>
+                            </tr>
+                            <tr>
+                                <th>Surge Suppression</th>
+                                <td>SPD Type II High-Energy MOV Module</td>
+                            </tr>
+                            <tr>
+                                <th>Overall System Efficiency</th>
+                                <td id="valSysEfficiency">81.4%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Notification Toast Banner -->
+    <div id="alertToast" class="alert-toast">
+        <div
+            style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(255,51,102,0.2);">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="var(--danger-red)" fill="none" stroke-width="2">
+                <path
+                    d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01" />
+            </svg>
+        </div>
+        <span id="alertText" style="font-size: 0.85rem; font-weight: 500;">System Notification</span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
